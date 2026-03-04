@@ -1,0 +1,34 @@
+camera:
+  index: 0
+  width: 640
+  height: 480
+  fps: 30
+
+detection:
+  model_complexity: 0
+  min_hand_confidence: 0.7
+  swipe_threshold_fraction: 0.15
+  cooldown_ms: 800
+  window_frames: 8
+  # Feature 1: EMA + Active Zone
+  ema_alpha: 0.3              # smoothing factor; 0=no update, 1=no smoothing
+  active_zone_fraction: 0.8   # central fraction of frame used as input range
+  lost_hand_reset_frames: 5   # frames without detection before EMA state resets
+  mirror_x: true              # flip x axis; true for front-facing (non-mirrored) cameras
+  # Feature 2: Open-palm launch gesture
+  open_app_hand: left         # which hand triggers the open-palm gesture
+  palm_hold_frames: 10        # consecutive frames palm must be held (~333ms at 30fps)
+  palm_cooldown_ms: 3000      # ms before the gesture can fire again
+
+active_app: photos
+
+apps:
+  photos:
+    gestures:
+      SWIPE_LEFT: previous_photo
+      SWIPE_RIGHT: next_photo
+      OPEN_PALM: open_photos
+  keynote:
+    gestures:
+      SWIPE_LEFT: previous_slide
+      SWIPE_RIGHT: next_slide

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(~/.local/bin/uv run pytest:*)",
+      "Bash(~/.local/bin/uv run python:*)"
+    ]
+  }
+}
