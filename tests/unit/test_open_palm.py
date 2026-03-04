@@ -75,7 +75,7 @@ class TestOpenPalmGesture:
         handedness: str,
     ) -> list:
         return [
-            clf.update(wrist_x=0.5, landmarks=landmarks, handedness=handedness)
+            clf.update(tracking_x=0.5, landmarks=landmarks, handedness=handedness)
             for _ in range(n)
         ]
 
@@ -120,12 +120,12 @@ class TestOpenPalmGesture:
     def test_palm_progress_increases(self) -> None:
         clf = self._clf(hand="left", hold=10)
         for i in range(5):
-            clf.update(wrist_x=0.5, landmarks=_make_open_palm(), handedness="Left")
+            clf.update(tracking_x=0.5, landmarks=_make_open_palm(), handedness="Left")
         assert clf.palm_progress == pytest.approx(0.5)
 
     def test_palm_progress_zero_when_no_hand(self) -> None:
         clf = self._clf(hand="left", hold=10)
-        clf.update(wrist_x=0.5, landmarks=_make_open_palm(), handedness="Left")
+        clf.update(tracking_x=0.5, landmarks=_make_open_palm(), handedness="Left")
         clf.mark_no_hand()
         assert clf.palm_progress == 0.0
 

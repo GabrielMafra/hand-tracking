@@ -18,11 +18,11 @@ Three gestures are supported out of the box:
 
 | Gesture | Action |
 |---|---|
-| Swipe right (move hand →) | Next photo |
-| Swipe left (move hand ←) | Previous photo |
+| Point with index finger, flick → | Next photo |
+| Point with index finger, flick ← | Previous photo |
 | Open left palm and hold (~⅓ sec) | Launch Photos.app |
 
-The **Active Zone** (central 80% of the frame) is mapped to the full screen range, so small precise movements near the edges still register as full swipes. An **EMA filter** (α = 0.3) smooths landmark jitter so accidental tremors don't trigger gestures.
+Swipes are triggered by a **pointing gesture** — index finger extended, other three curled — so casual hand movement never accidentally changes the photo. The **Active Zone** (central 80% of the frame) is mapped to the full screen range, so a small wrist flick is enough. An **EMA filter** (α = 0.3) smooths landmark jitter.
 
 ---
 
@@ -79,7 +79,9 @@ The MediaPipe hand landmarker model (~15 MB) is downloaded automatically on firs
 
 ### Swipe (navigate photos)
 
-Move your wrist horizontally across the Active Zone. A swipe fires when the wrist travels more than **15% of the zone width** within an 8-frame window. After firing there is an 800 ms cooldown.
+**Form a pointing gesture** — extend only your index finger, keep the other three curled. Then flick your finger left or right across the Active Zone. A swipe fires when the index fingertip travels more than **15% of the zone width** within an 8-frame window. The orange dot on the tip confirms the system is tracking you. After firing there is an 800 ms cooldown.
+
+Dropping the pointing pose (e.g. opening your hand) resets the window so no partial motion accumulates between gestures.
 
 ### Open Palm (launch Photos.app)
 

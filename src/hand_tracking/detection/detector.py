@@ -26,7 +26,7 @@ import numpy as np
 from mediapipe.tasks.python import vision as mp_vision
 from mediapipe.tasks.python.core import base_options as mp_base
 
-from hand_tracking.detection.classifier import GestureClassifier
+from hand_tracking.detection.classifier import GestureClassifier, _is_index_pointing
 from hand_tracking.detection.models import GestureEvent, SmoothedLandmarks
 
 
@@ -135,6 +135,7 @@ _ZONE_COLOUR = (0, 255, 255)
 _ZONE_LABEL_COLOUR = (0, 200, 200)
 _SMOOTH_DOT_COLOUR = (0, 255, 0)
 _SMOOTH_CONN_COLOUR = (0, 180, 0)
+_POINT_TIP_COLOUR = (0, 165, 255)    # orange — index tip when pointing gesture active
 
 _MP_CONNECTIONS: list[tuple[int, int]] = [
     (0, 1), (1, 2), (2, 3), (3, 4),
@@ -278,21 +279,34 @@ class MediaPipeGestureDetector:
 
             _draw_smoothed_landmarks(annotated, smooth)
 
-            # Bottom-left: wrist screen coords + handedness label
-            wrist_sx, wrist_sy = smoothed.screen[0]
+            # Detect pointing gesture (only index finger extended)
+            is_pointing = _is_index_pointing(smooth)
+
+            # Index-tip screen X — flipped to match user's perspective when mirror_x
+            tip_sx = smoothed.screen[8, 0]
+            tracking_x: float | None = None
+            if is_pointing:
+                tracking_x = 1.0 - tip_sx if self._config.mirror_x else tip_sx
+                # Highlight index tip in orange so the user can see the active tracking point
+                tip_px = (smooth[8, :2] * np.array([w, h], dtype=np.float32)).astype(np.int32)
+                cv2.circle(annotated, tuple(tip_px), 10, _POINT_TIP_COLOUR, -1, cv2.LINE_AA)
+                cv2.circle(annotated, tuple(tip_px), 10, (0, 0, 0), 1, cv2.LINE_AA)
+
+            # Bottom-left label
             hand_label = handedness or "?"
+            if is_pointing:
+                label = f"{hand_label} pointing: ({tracking_x:.2f})"  # type: ignore[str-format]
+            else:
+                wrist_sx = smoothed.screen[0, 0]
+                label = f"{hand_label} wrist: ({wrist_sx:.2f})"
             cv2.putText(
-                annotated,
-                f"{hand_label} wrist: ({wrist_sx:.2f}, {wrist_sy:.2f})",
+                annotated, label,
                 (8, h - 10),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.4, _SMOOTH_DOT_COLOUR, 1, cv2.LINE_AA,
             )
 
-            # Flip x so "move left" → SWIPE_LEFT for a front-facing (non-mirrored) camera
-            wrist_x = (1.0 - smoothed.screen[0, 0]) if self._config.mirror_x else smoothed.screen[0, 0]
-
             event = self._classifier.update(
-                wrist_x=wrist_x,
+                tracking_x=tracking_x,
                 frame_width=1.0,
                 landmarks=smooth,
                 handedness=handedness,
